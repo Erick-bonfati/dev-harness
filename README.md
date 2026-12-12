@@ -25,7 +25,7 @@ dev-harness/
 ├── AGENTS.md                   # Regras globais enxutas (carregadas sempre)
 ├── models.config.json          # Perfis abstratos de modelo (Gemini hoje, Codex-ready)
 ├── rules/                      # 6 módulos de regras profundas (arquitetura, qualidade, testes, segurança, git, aprendizado)
-├── skills/                     # 11 skills especializadas (progressive disclosure)
+├── skills/                     # 12 skills especializadas (11 de engenharia + find-offers)
 ├── hooks/                      # Hooks determinísticos Antigravity (SessionStart + PreToolUse gate de commit/push)
 ├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, release_version.sh, worktree_manager.sh, install_global.sh
 ├── templates/                  # PROJECT_CONTEXT.md, BUSINESS_RULES.md, harness.config.json, git-hooks/pre-commit
