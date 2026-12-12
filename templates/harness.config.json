@@ -1,0 +1,21 @@
+{
+  "project_name": "nome-do-projeto",
+  "commands": {
+    "lint": "",
+    "typecheck": "",
+    "test_unit": "",
+    "test_integration": "",
+    "build": ""
+  },
+  "i18n": {
+    "enabled": false,
+    "locales_dir": "src/locales",
+    "base_locale": "pt-BR"
+  },
+  "gate": {
+    "require_clean_lint": true,
+    "require_tests_pass": true,
+    "require_build": false,
+    "block_on_missing_commands": false
+  }
+}
