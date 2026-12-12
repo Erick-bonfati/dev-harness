@@ -1,37 +1,57 @@
-# Dev Harness — Ecossistema Agnóstico de Desenvolvimento com IA
+# Dev Harness v2 — Ecossistema Agnóstico de Desenvolvimento com IA
 
-Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA**, desenhado para funcionar em **qualquer stack/linguagem**, com separação clara de responsabilidades por skill, verificação determinística local, code review multi-agente e suporte a execução paralela com Git Worktrees.
-
----
-
-## Arquitetura em 2 Camadas
-
-1. **Camada Global (este repositório → instalável em `~/.gemini/config/`):**
-   - `AGENTS.md`: regras-base universais (`SEMPRE` / `PERGUNTE ANTES` / `NUNCA`), princípios de arquitetura, testes e segurança.
-   - `skills/`: **7 skills modulares** carregadas sob demanda (*progressive disclosure*):
-     - `orquestracao` — planeja, coordena skills, controla gates e gerencia agentes paralelos via Git Worktrees.
-     - `investigacao` — leitura e mapeamento de impacto antes de qualquer alteração.
-     - `desenvolvimento` — implementação limpa, incremental e aderente à arquitetura.
-     - `testes` — criação e execução rigorosa de testes automatizados (com trava anti-trapaça).
-     - `resolucao-bugs` — debug científico por causa raiz + teste de regressão obrigatório.
-     - `code-review` — revisão **multi-agente** (5 revisores especializados em paralelo + 1 sintetizador/validador anti-ruído).
-     - `git-commit` — gate determinístico obrigatório + commits atômicos locais (nunca `git push` automático).
-   - `scripts/`: ferramentas determinísticas (`run_gate.sh`, `check_i18n.py`, `worktree_manager.sh`, `install_global.sh`).
-
-2. **Camada por Projeto (adaptador leve em cada repositório):**
-   - Copie `templates/PROJECT_CONTEXT.md` e `templates/harness.config.json` para a raiz do projeto e preencha os comandos reais (`lint`, `typecheck`, `test_unit`, `build`, `i18n`).
+Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA** — agnóstico de stack, pronto para **Gemini hoje e Codex no futuro**, com regras modulares profundas, hooks determinísticos, gate rígido de **`deslop` + `code-review` multi-agente**, testes unitários + testes reais no Chrome, versionamento SemVer para fluxo solo e base de aprendizado compatível com **Obsidian**.
 
 ---
 
-## Como começar em 3 passos
+## Fluxo Oficial de Ponta a Ponta
 
-1. **Revisar as regras e aprender a criar novas:** leia `AGENTS.md` e `docs/COMO-CRIAR-REGRAS.md`.
-2. **Testar a instalação global (sem modificar nada antes):**
-   ```bash
-   ./scripts/install_global.sh --dry-run
-   ```
-   Quando aprovar, rode `./scripts/install_global.sh` para disponibilizar `AGENTS.md` e as 7 skills globalmente em `~/.gemini/config/`.
-3. **Conectar a qualquer projeto:** copie `templates/PROJECT_CONTEXT.md` e `templates/harness.config.json` para o repo alvo e rode o pipeline local:
-   ```bash
-   /caminho/para/dev-harness/scripts/run_gate.sh /caminho/do/seu/projeto
-   ```
+1. **`bootstrap-projeto`** — Define regras de negócio (`docs/BUSINESS_RULES.md`), stack (`PROJECT_CONTEXT.md`) e sensores (`harness.config.json`).
+2. **`orquestracao`** — Planeja entregas, escolhe perfis de modelo em `models.config.json` e divide tarefas/agentes.
+3. **`investigacao`** — Mapeia código, aprendizados prévios (`knowledge/`) e *blast radius* (locais compartilhados).
+4. **`desenvolvimento` + `testes`** — Implementa (Vertical Slice + Functional Core / Imperative Shell) escrevendo e rodando testes unitários junto.
+5. **`testes-browser`** — Valida a aplicação web rodando no Chrome (Chrome DevTools MCP ou subagente `browser`: fluxos, Console, Network e visual).
+6. **`deslop` *(Obrigatório)*** — Remove excessos e sujeira de IA no diff, re-roda testes e carimba o gate (`mark_gate.sh pass deslop`).
+7. **`code-review` *(Obrigatório)*** — 5 revisores especializados em paralelo + sintetizador/validador; carimba o gate (`mark_gate.sh pass code-review`).
+8. **`git-commit`** — Valida `mark_gate.sh verify` + `run_gate.sh`, cria commits atômicos locais (e tag SemVer com `release_version.sh` quando fechar marco). `git push` exige confirmação humana via hook.
+9. **`aprendizado`** — Salva bugs, padrões e validações em `knowledge/` (Obsidian) e promove lições recorrentes para o harness.
+
+---
+
+## Estrutura do Repositório
+
+```text
+dev-harness/
+├── AGENTS.md                   # Regras globais enxutas (carregadas sempre)
+├── models.config.json          # Perfis abstratos de modelo (Gemini hoje, Codex-ready)
+├── rules/                      # 6 módulos de regras profundas (arquitetura, qualidade, testes, segurança, git, aprendizado)
+├── skills/                     # 11 skills especializadas (progressive disclosure)
+├── hooks/                      # Hooks determinísticos Antigravity (SessionStart + PreToolUse gate de commit/push)
+├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, release_version.sh, worktree_manager.sh, install_global.sh
+├── templates/                  # PROJECT_CONTEXT.md, BUSINESS_RULES.md, harness.config.json, git-hooks/pre-commit
+├── knowledge/                  # Vault compatível com Obsidian (bugs/, padroes/, validacoes/, projetos/)
+└── docs/                       # COMO-CRIAR-REGRAS.md
+```
+
+---
+
+## Comandos Principais
+
+```bash
+# Instalar/sincronizar globalmente em ~/.gemini/config/ (via symlink)
+./scripts/install_global.sh --symlink
+
+# Rodar pipeline determinístico num projeto
+./scripts/run_gate.sh /caminho/do/projeto
+
+# Carimbar e verificar gate obrigatório (deslop + code-review)
+./scripts/mark_gate.sh pass deslop /caminho/do/projeto
+./scripts/mark_gate.sh pass code-review /caminho/do/projeto
+./scripts/mark_gate.sh verify /caminho/do/projeto
+
+# Criar versão SemVer local (patch | minor | major)
+./scripts/release_version.sh minor /caminho/do/projeto
+
+# Gerenciar Git Worktrees para agentes paralelos
+./scripts/worktree_manager.sh create /caminho/do/projeto feat/minha-feature
+```

@@ -2,46 +2,41 @@
 name: desenvolvimento
 description: >-
   Use this skill when implementing new features, refactoring existing modules,
-  or applying planned code changes while strictly following clean architecture,
-  project conventions, error handling, and conditional i18n rules.
+  or applying planned code changes following Vertical Slice + Functional Core /
+  Imperative Shell architecture, business rules, conditional i18n, and writing
+  unit tests alongside production code.
 ---
 
-# Skill: Desenvolvimento Limpo e Incremental
+# Skill: Desenvolvimento Limpo e Incremental (v2)
 
-Transforma uma especificação ou plano em código simples, testável e alinhado à arquitetura do repositório.
+Transforma requisitos e regras de negócio em código modular, simples, seguro e acompanhado de **testes unitários escritos junto com cada unidade**.
+
+Consulte `rules/arquitetura.md`, `rules/qualidade-codigo.md` e `rules/seguranca.md`.
 
 ---
 
 ## Pré-requisitos
-- Ter feito `investigacao` (ou ter o contexto dos arquivos impactados já lido).
-- Se alguma decisão cair em `PERGUNTE ANTES` (schema de banco, nova dependência, quebra de API pública), confirme antes de editar.
+- Briefing da `investigacao` pronto (incluindo *blast radius* se tocar código compartilhado e regras `RN-XX` de `docs/BUSINESS_RULES.md`).
+- Qualquer item `PERGUNTE ANTES` aprovado pelo usuário.
 
 ---
 
-## Passos de Execução
+## Passos Obrigatórios
 
-1. **Definir o desenho mínimo antes de digitar:**
-   - Quebre a mudança em unidades pequenas com responsabilidade única.
-   - Mantenha a lógica de negócio desacoplada de detalhes de infraestrutura/UI para facilitar testes unitários.
-   - Evite abstrações especulativas ("e se um dia precisarmos de...").
+1. **Desenho Arquitetural Antes de Codar (`rules/arquitetura.md`):**
+   - **Projetos novos:** organize por **Vertical Slice** (por feature/caso de uso), separando o **Functional Core** (regras puras testáveis sem I/O) do **Imperative Shell** (rotas, DB, UI nas bordas).
+   - **Projetos existentes:** respeite os padrões locais de `PROJECT_CONTEXT.md`.
+   - **Locais compartilhados:** siga a Regra da Terceira Ocorrência; só altere `shared/`/`core/` com todos os consumidores mapeados.
 
-2. **Implementar de forma incremental:**
-   - Siga rigorosamente nomenclatura, estilo e tratamento de erros do projeto.
-   - Valide entradas nas fronteiras do sistema; falhe de forma explícita e informativa (nunca silencie exceções).
-   - Evite alterações fora do escopo pedido (*scope creep*).
+2. **Implementar + Escrever Testes Unitários Junto (Ciclo Curto):**
+   - Construa em passos pequenos (núcleo puro → borda I/O → UI).
+   - **Para cada unidade/regra de negócio implementada, escreva e rode os testes unitários imediatamente** (usando a skill `testes`) — não deixe testes para o final.
+   - Valide entradas nas fronteiras, trate erros explicitamente (nunca `catch` vazio) e evite `any` / casts forçados.
 
-3. **Checagem condicional de Tradução (i18n):**
-   - Se o projeto usar i18n (`PROJECT_CONTEXT.md` ou `harness.config.json`):
-     - **Zero strings visíveis ao usuário hardcoded** em código/componentes.
-     - Adicione as novas chaves em **todos** os arquivos de idioma suportados, preservando placeholders idênticos.
+3. **Checagem Condicional de i18n:**
+   - Se i18n estiver ativo no projeto: zero textos visíveis hardcoded; adicione as novas chaves em todos os idiomas com placeholders idênticos e rode `scripts/check_i18n.py`.
 
-4. **Auto-checagem imediata:**
-   - Rode lint e typecheck do projeto (se configurados).
-   - Passe imediatamente para a skill `testes` (não encerre sem testes cobrindo o que foi construído).
-
----
-
-## Critério de Pronto da Etapa
-- Código compila / passa typecheck e lint sem novos avisos.
-- Nenhuma dependência desnecessária ou segredo foi introduzido.
-- Se i18n estiver ativo, zero strings hardcoded e paridade de chaves verificada.
+4. **Transição Obrigatória de Qualidade:**
+   - Lint + typecheck + testes unitários **verdes**.
+   - Se houver UI/Web → passe para **`testes-browser`**.
+   - Em seguida → **`deslop`** → **`code-review`** → **`git-commit`**.

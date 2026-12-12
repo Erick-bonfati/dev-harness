@@ -2,52 +2,53 @@
 name: orquestracao
 description: >-
   Use this skill to coordinate multi-step software engineering tasks end-to-end,
-  route work across specialized skills (investigacao, desenvolvimento, testes,
-  resolucao-bugs, code-review, git-commit), enforce quality gates, or orchestrate
-  parallel agents/CLIs using isolated Git Worktrees.
+  select model profiles from models.config.json (Gemini today, Codex-ready),
+  route work across specialized skills, enforce the mandatory deslop +
+  code-review pre-commit gate, and orchestrate parallel agents with isolated
+  Git Worktrees.
 ---
 
-# Skill: Orquestração de Engenharia
+# Skill: Orquestração de Engenharia (v2)
 
-Coordena o ciclo completo de uma tarefa garantindo que **nenhuma etapa crítica seja pulada** e que múltiplos agentes nunca colidam no mesmo workspace.
-
----
-
-## 1. Fluxos Padrão por Tipo de Demanda
-
-### A. Feature Nova / Refatoração
-1. `investigacao` → mapear arquitetura, impacto e contrato (sem editar nada).
-2. **Alinhamento (se houver ambiguidade ou fronteira `PERGUNTE ANTES`)** → validar plano curto com o usuário.
-3. `desenvolvimento` → implementar de forma incremental.
-4. `testes` → escrever/rodar testes unitários e de integração (evidência verde obrigatória).
-5. `code-review` → revisão multi-agente do `git diff` + corrigir achados `Crítico` e `Alto`.
-6. `git-commit` → rodar gate determinístico (`run_gate.sh`) e criar commits atômicos locais (sem `git push`).
-
-### B. Correção de Bug
-1. `investigacao` (rápida) → localizar área afetada.
-2. `resolucao-bugs` → reproduzir → teste de regressão falhando → causa raiz → fix → teste verde.
-3. `code-review` → focado em regressão, lógica e segurança.
-4. `git-commit` → gate verde + commit atômico (`fix(...)`).
-
-### C. Tarefa Paralela / Múltiplos Agentes (ou Divisão em Branches)
-Antes de disparar agentes em paralelo, leia [multi-agent-worktrees.md](./references/multi-agent-worktrees.md) e siga o contrato rigoroso:
-- **Nunca** coloque 2 agentes editando o mesmo diretório de trabalho simultaneamente.
-- Crie um **Git Worktree** isolado por agente/branch usando `scripts/worktree_manager.sh`.
-- Defina **contratos de fronteira** antes de começar (quais arquivos/módulos pertencem a qual agente; interfaces compartilhadas congeladas primeiro).
-- Integre na ordem de dependência, rodando `scripts/run_gate.sh` após cada merge.
+Coordena o ciclo de vida completo de uma tarefa ou projeto, escolhe o perfil de modelo certo por etapa e garante que nenhum gate obrigatório seja pulado.
 
 ---
 
-## 2. Gates Obrigatórios (Critério de Pronto)
+## 1. Roteamento de Modelos (Agnóstico de Provedor)
 
-A orquestração **não pode encerrar a tarefa** enquanto qualquer um destes falhar:
-- [ ] `PROJECT_CONTEXT.md` / `harness.config.json` foram consultados (se existirem).
-- [ ] Todos os testes relevantes foram executados e passaram (saída real verificada).
-- [ ] Se o projeto usa i18n, verificação de tradução passou sem chaves faltantes ou textos hardcoded.
-- [ ] `code-review` multi-agente rodou e nenhum achado `Crítico` ficou aberto.
-- [ ] `scripts/run_gate.sh` (quando configurado) finalizou com exit code `0`.
+Antes de delegar subtarefas a subagentes ou CLIs, consulte `/home/erick/.gemini/antigravity/scratch/dev-harness/models.config.json`:
+- **`research_fast`** (Gemini: `flash` / `flash_lite` | futuro Codex: mini): exploração de arquivos, busca de chamadores, triagem rápida, revisores de teste/i18n.
+- **`browser_qa`** (Gemini: `flash`): testes automatizados no navegador (`testes-browser`).
+- **`implementation_balanced`** (Gemini: `inherit` | futuro Codex: standard): desenvolvimento, testes unitários e `deslop`.
+- **`architecture_reasoning`** (Gemini: `pro` / `inherit` | futuro Codex: high): `bootstrap-projeto`, orquestração complexa, causa raiz de bugs, revisores de Arquitetura/Lógica/Segurança e Sintetizador.
+
+> Nunca hardcode nomes comerciais de modelo dentro das tarefas — sempre referencie o **perfil abstrato** para permitir trocar ou misturar Gemini e Codex facilmente no futuro.
 
 ---
 
-## 3. Regra de Interrupção (Escalonamento)
-Se uma mesma etapa falhar **3 vezes seguidas** sem progresso real na causa raiz, **pare o loop**, resuma o bloqueio técnico exato e peça decisão humana em vez de insistir em tentativas cegas.
+## 2. Pipeline Oficial Ponta a Ponta
+
+### A. Projeto Novo
+`bootstrap-projeto` → `orquestracao` → ciclo de features abaixo.
+
+### B. Feature Nova / Evolução
+1. **`orquestracao` (agora):** quebrar a entrega em etapas pequenas, definir perfis de modelo e verificar se faz sentido paralelizar.
+2. **`investigacao` (`research_fast`):** ler `PROJECT_CONTEXT.md`, `docs/BUSINESS_RULES.md`, `knowledge/` e mapear arquivos + **locais compartilhados (*blast radius*)**.
+3. **Alinhamento (se cair em `PERGUNTE ANTES`):** validar plano curto com o usuário.
+4. **`desenvolvimento` + `testes` (`implementation_balanced`):** implementar seguindo `rules/arquitetura.md` e escrever/rodar **testes unitários junto com cada unidade**.
+5. **`testes-browser` (`browser_qa` — quando houver UI/Web):** subir o app e validar fluxos reais, Console e Network no Chrome.
+6. **`deslop` (`implementation_balanced` — OBRIGATÓRIO):** limpar sujeira de IA, re-rodar testes e marcar `mark_gate.sh pass deslop`.
+7. **`code-review` (Multi-Agente — OBRIGATÓRIO):** 5 revisores paralelos + sintetizador; corrigir `Crítico`/`Alto`, re-validar e marcar `mark_gate.sh pass code-review`.
+8. **`git-commit` (`research_fast`):** rodar `run_gate.sh`, criar commits atômicos locais (e versão SemVer se fechar marco). Nunca `git push` sem OK.
+9. **`aprendizado` (`research_fast`):** registrar bugs, padrões ou validações relevantes em `knowledge/` (Obsidian).
+
+### C. Correção de Bug
+`investigacao` → `resolucao-bugs` (causa raiz + regressão) → `testes-browser` (se UI) → `deslop` → `code-review` → `git-commit` → `aprendizado`.
+
+### D. Trabalho Paralelo com Múltiplos Agentes / CLIs
+Leia [multi-agent-worktrees.md](./references/multi-agent-worktrees.md). Regra rígida: **1 Git Worktree isolado por agente escritor** (`scripts/worktree_manager.sh`), contratos congelados antes do fan-out e `run_gate.sh` verde a cada integração.
+
+---
+
+## 3. Regra de Interrupção (Anti-Loop)
+Se a mesma falha persistir por **3 tentativas seguidas** sem avanço real na causa raiz, **pare**, documente a evidência e peça decisão humana.

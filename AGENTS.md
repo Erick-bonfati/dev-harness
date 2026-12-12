@@ -1,66 +1,64 @@
-# AGENTS.md — Harness-Base de Desenvolvimento (Agnóstico de Stack)
+# AGENTS.md — Dev Harness v2 (Agnóstico de Stack e Modelo)
 
-Estas são as regras globais de engenharia aplicadas a qualquer projeto. Elas definem **como pensar, estruturar, testar e validar** antes de encerrar qualquer tarefa. Detalhes específicos da stack/comandos de cada repositório vivem no `PROJECT_CONTEXT.md` (ou `AGENTS.md` local) e `harness.config.json` do projeto.
+Regras globais de engenharia aplicadas a todos os projetos. Para manter alto sinal sem poluir o contexto, detalhes profundos ficam modularizados em `rules/*.md` e nas skills sob demanda (`skills/*/SKILL.md`).
 
 ---
 
-## 1. Fronteiras de Operação (Always / Ask / Never)
+## 1. Regra Principal (Gate Inegociável de Entrega)
+
+**NENHUM commit ou `git push` pode ser liberado sem cumprir os 4 pilares na ordem abaixo:**
+1. **Testes verdes:** testes unitários/integração passando + (em apps web/UI) validação real no navegador via `testes-browser`.
+2. **`deslop` executado e aprovado:** diff limpo de redundâncias, código morto e excessos de IA (com testes re-executados após a limpeza).
+3. **`code-review` multi-agente executado e aprovado:** zero achados `Crítico` ou `Alto` em aberto (incluindo impacto em locais compartilhados e regras de negócio).
+4. **Gate determinístico verde (`scripts/run_gate.sh` + carimbo em `.harness-state/review_gate.json`):** reforçado por hook `PreToolUse`.
+
+> **Workflow Solo Padrão:** trabalhe por **commits atômicos** + **versionamento SemVer (`vX.Y.Z` + `CHANGELOG.md`)**. Crie branches/worktrees apenas quando rodar agentes em paralelo ou experimentos arriscados.
+
+---
+
+## 2. Fronteiras de Operação (Always / Ask / Never)
 
 ### SEMPRE (Obrigatório)
-- **Investigar antes de editar:** leia os arquivos afetados, contratos, testes existentes e o `PROJECT_CONTEXT.md` antes de alterar código.
-- **Respeitar a arquitetura local:** siga os padrões já estabelecidos no repositório antes de propor abstrações novas.
-- **Entregar código testado:** toda feature nova ou correção exige testes automatizados cobrindo caminho feliz, bordas e falhas.
-- **Evidência real antes de concluir:** só declare uma tarefa pronta após rodar os sensores determinísticos do projeto (lint, typecheck, testes, build) e confirmar saída verde.
-- **Comunicação concisa:** reporte mudanças, decisões técnicas e resultados de validação de forma direta, apontando riscos ou lacunas reais sem bajulação.
+- **Definir o harness do projeto primeiro:** em projeto novo, ativar `bootstrap-projeto` para criar `PROJECT_CONTEXT.md`, `harness.config.json` e `docs/BUSINESS_RULES.md`.
+- **Orquestrar antes de codar:** tarefas médias/grandes começam por `orquestracao` (escolhendo perfis de modelo em `models.config.json` e dividindo subtarefas) seguido de `investigacao`.
+- **Consultar aprendizados anteriores:** antes de desenhar soluções ou debugar, consultar `knowledge/` (base Obsidian).
+- **Respeitar arquitetura e locais compartilhados:** seguir `rules/arquitetura.md`; ao editar módulos compartilhados, mapear todos os consumidores (*blast radius*).
+- **Testes unitários junto com o desenvolvimento:** escrever e rodar testes unitários a cada unidade implementada; rodar `testes-browser` após integrar a feature web/UI.
+- **Evidência real antes de concluir:** nunca declarar pronto sem saída real verde dos comandos executados.
+- **Registrar aprendizado ao finalizar:** ativar `aprendizado` após bugs relevantes, decisões arquiteturais ou novas validações descobertas.
 
-### PERGUNTE ANTES (Requer aprovação humana)
-- Alterar schema de banco de dados, migrações destrutivas ou contratos públicos de API.
-- Adicionar novas dependências externas ou alterar ferramentas de build/CI.
-- Refatorações amplas fora do escopo pedido.
-- Executar `git push`, criar/deletar branches remotas ou alterar regras globais do harness.
+### PERGUNTE ANTES (Aprovação Humana Obrigatória)
+- Alterar schema de banco de dados, migrations destrutivas ou contratos públicos de API.
+- Adicionar novas dependências externas ou alterar infraestrutura/CI.
+- Alterar código compartilhado de alto impacto (*core/shared*) fora do escopo explícito.
+- Executar `git push`, publicar versão/tag remota ou alterar regras globais do harness.
 
 ### NUNCA (Guardrails Rígidos)
-- **Nunca trapacear testes:** proibido apagar, comentar, usar `skip`, relaxar assertions ou mockar a própria lógica sob teste só para ficar verde.
-- **Nunca commitar segredos:** proibido incluir chaves de API, senhas, tokens, `.env` ou dados pessoais sensíveis.
-- **Nunca dar `git push` automático** nem usar `--force` / `--no-verify` para pular hooks ou gates.
-- **Nunca corrigir bug apenas no sintoma:** encontre e corrija a causa raiz.
-- **Nunca alucinar comandos ou saídas:** se um comando não existe ou não pôde ser rodado, informe explicitamente.
+- **Nunca commitar/dar push sem `deslop` + `code-review` aprovados.**
+- **Nunca trapacear testes:** proibido apagar, comentar, usar `skip`, relaxar assertions ou mockar a própria lógica sob teste.
+- **Nunca usar `--no-verify`, `--force` ou `git push` automático.**
+- **Nunca commitar segredos** (`.env`, tokens, chaves privadas, PII).
+- **Nunca corrigir bug apenas no sintoma:** isole a causa raiz e crie teste de regressão primeiro.
+- **Nunca alucinar saídas, links, APIs ou arquivos inexistentes.**
 
 ---
 
-## 2. Princípios de Engenharia e Qualidade
+## 3. Fluxo Completo de Trabalho (Roteamento de Skills)
 
-1. **Arquitetura e Design:**
-   - Separação clara de responsabilidades (SRP), baixo acoplamento, alta coesão.
-   - Prefira simplicidade (KISS) e clareza à abstração prematura.
-   - Funções pequenas, nomes expressivos, tratamento explícito de erros (sem `catch` vazio silencioso).
-2. **Qualidade de Testes Automatizados:**
-   - Teste comportamento observável (entrada → saída / efeito), não detalhes internos frágeis.
-   - Cubra: (a) caso nominal, (b) bordas (vazio, nulo, limites, duplicados), (c) erros esperados.
-   - Em correção de bug, escreva primeiro um **teste de regressão que reproduza a falha**.
-3. **Verificação de Tradução / i18n (Condicional por Projeto):**
-   - Ativa automaticamente se `PROJECT_CONTEXT.md`, `harness.config.json` (`i18n`) ou a árvore do repositório indicar internacionalização.
-   - Quando ativa: zero texto de interface hardcoded; toda chave nova deve existir em todos os idiomas suportados, preservando placeholders (`{var}`, `%s`, `{{count}}`).
-4. **Sensores Determinísticos > Texto:**
-   - Estilo, formatação e lint devem ser validados por ferramentas determinísticas do projeto (`scripts/run_gate.sh`), nunca por revisão subjetiva repetitiva.
-
----
-
-## 3. Fluxo Padrão (Roteamento para Skills)
-
-Ative a skill específica conforme a fase do trabalho (carregamento progressivo):
-
-| Fase / Demanda | Skill |
-|---|---|
-| Tarefa complexa, múltiplas etapas ou execução paralela | `orquestracao` |
-| Entender código, mapear impacto ou planejar antes de mexer | `investigacao` |
-| Implementar feature ou refatoração planejada | `desenvolvimento` |
-| Criar, auditar ou rodar testes unitários/integração | `testes` |
-| Investigar e corrigir bug por causa raiz | `resolucao-bugs` |
-| Revisar qualidade do diff com múltiplos agentes especializados | `code-review` |
-| Validar gate e criar commits locais atômicos | `git-commit` |
+| Etapa | Skill | Regras Detalhadas |
+|---|---|---|
+| 0. Iniciar projeto novo (regras de negócio + setup) | `bootstrap-projeto` | `templates/*` |
+| 1. Planejar, escolher perfis de modelo e dividir agentes | `orquestracao` | `models.config.json` |
+| 2. Mapear código, regras de negócio e *blast radius* | `investigacao` | `rules/arquitetura.md` |
+| 3. Implementar código limpo + testes unitários | `desenvolvimento` + `testes` | `rules/arquitetura.md`, `rules/qualidade-codigo.md`, `rules/testes-e-qa.md` |
+| 4. Debug científico de bugs (quando aplicável) | `resolucao-bugs` | `rules/testes-e-qa.md` |
+| 5. Testar aplicação rodando no Chrome (E2E/UI) | `testes-browser` | `rules/testes-e-qa.md` |
+| 6. Limpar excessos e sujeira de IA no diff (**Obrigatório**) | `deslop` | `rules/qualidade-codigo.md` |
+| 7. Revisão Multi-Agente completa (**Obrigatório**) | `code-review` | `rules/seguranca.md`, `rules/arquitetura.md` |
+| 8. Gate determinístico + Commit atômico / Versão SemVer | `git-commit` | `rules/git-e-versionamento.md` |
+| 9. Salvar aprendizados (Obsidian) e evoluir o harness | `aprendizado` | `rules/aprendizado.md` |
 
 ---
 
-## 4. Loop de Evolução do Harness
-Sempre que um erro recorrente acontecer (bug repetido, padrão violado, falso positivo), **não corrija só no chat**: registre uma melhoria mínima em `PROJECT_CONTEXT.md`, em uma skill ou no pipeline (`harness.config.json`) para eliminar aquela classe de erro nas próximas execuções.
+## 4. Condicional de Internacionalização (i18n)
+Ativa automaticamente quando `PROJECT_CONTEXT.md`, `harness.config.json` (`i18n.enabled: true`) ou o repositório indicar múltiplos idiomas: **zero strings visíveis hardcoded** e validação determinística obrigatória via `scripts/check_i18n.py`.

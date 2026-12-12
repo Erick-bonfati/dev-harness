@@ -1,54 +1,52 @@
-# Rubricas dos 5 Revisores Especializados (Multi-Agente)
+# Rubricas dos 5 Revisores Especializados (Multi-Agente v2)
 
-Cada revisor recebe **somente** sua rubrica abaixo + o diff + arquivos adjacentes necessários.
-**Regra universal para todos os revisores:** retorne lista estruturada com `severity`, `file`, `line`, `issue`, `evidence`, `suggested_fix`. Se não houver problema real na sua dimensão, retorne exatamente `NENHUM_ACHADO`. **Nunca invente comentário para "mostrar trabalho".**
-
----
-
-## Revisor 1 — Arquitetura & Design
-Foco: saúde estrutural de longo prazo e aderência ao repositório.
-- Quebra de fronteiras de camadas (ex.: lógica de banco dentro de UI, detalhes de infraestrutura vazando no domínio).
-- Violação clara de SRP (função/classe acumulando responsabilidades não relacionadas) ou acoplamento rígido desnecessário.
-- Dependências circulares ou abstrações prematuras/over-engineering que complicam sem ganho real.
-- Divergência sem justificativa dos padrões já estabelecidos no projeto (`PROJECT_CONTEXT.md`).
-- Duplicação de regra de negócio crítica em múltiplos lugares.
+Cada revisor recebe **somente** sua rubrica abaixo + o diff + arquivos adjacentes necessários (chamadores, regras de negócio, testes).
+**Regra universal anti-ruído:** retorne lista estruturada com `severity`, `file`, `line`, `issue`, `evidence`, `suggested_fix`. Se não houver problema real de alta confiança, retorne exatamente `NENHUM_ACHADO`. **Nunca invente achados para preencher relatório.**
 
 ---
 
-## Revisor 2 — Lógica, Bugs & Edge Cases
-Foco: correção comportamental executando mentalmente os caminhos do código.
-- Referências nulas/indefinidas, acessos fora de índice, erros *off-by-one*.
-- Condições de corrida (*race conditions*), estados concorrentes ou assíncronos sem tratamento (`await` faltando, promessas soltas).
-- Ramificações inalcançáveis, condições invertidas (`&&` vs `||`), coerção de tipos perigosa.
-- Falha em casos de borda: entrada vazia, zero, negativos, duplicados, fusos horários, caracteres especiais.
-- Regressões sutis em chamadores existentes quando uma assinatura ou comportamento padrão muda.
+## Revisor 1 — Arquitetura, Design & Locais Compartilhados (*Blast Radius*)
+Foco: saúde estrutural e proteção contra regressões silenciosas em projetos grandes.
+- **Locais Compartilhados (*Blast Radius*):** se o diff alterou `shared/`, `core/`, `utils/`, componentes base ou tipos globais, verifique **todos os chamadores** no repositório — há algum consumidor quebrando ou mudando comportamento silenciosamente?
+- **Extração prematura:** código específico de 1 feature foi jogado indevidamente em `shared/` (violando Regra da Terceira Ocorrência)?
+- **Fronteiras e Camadas (`rules/arquitetura.md`):** vazamento de infraestrutura/DB para o domínio puro, imports cruzados em internos privados de outra feature, dependências circulares.
+- **SRP e Complexidade:** *God functions/files*, abstrações vazias ou over-engineering desnecessário.
+- **Padrões Locais:** divergência não justificada em relação a `PROJECT_CONTEXT.md`.
 
 ---
 
-## Revisor 3 — Segurança
-Foco: vulnerabilidades exploráveis e exposição de dados (OWASP Top 10).
-- **Injeção:** SQLi, NoSQLi, command injection, path traversal, XSS, template injection.
-- **Auth / Authz:** rotas/ações sensíveis sem verificação de autenticação ou autorização (IDOR / escalada de privilégio).
-- **Segredos e Dados Sensíveis:** tokens, senhas, API keys hardcoded; vazamento de PII/segredos em logs ou respostas de erro.
-- **Validação de Entrada:** confiança cega em payloads externos, desserialização insegura, SSRF.
-- **Dependências / Criptografia:** algoritmos fracos (MD5/SHA1 para senhas), geração não-criptográfica para tokens, CORS permissivo indevido.
+## Revisor 2 — Lógica, Bugs & Regras de Negócio
+Foco: correção comportamental e fidelidade às regras de negócio.
+- **Regras de Negócio (`docs/BUSINESS_RULES.md`):** alguma regra `RN-XX` foi violada, implementada pela metade ou contradita por um caminho alternativo?
+- **Bugs Clássicos:** null/undefined não tratado, acesso fora de índice, *off-by-one*, condições invertidas (`&&`/`||`), coerção de tipos perigosa, `await` faltando, *race conditions*.
+- **Edge Cases:** entrada vazia, zero, negativos, duplicados, limites de paginação, fusos horários/datas, recarregamento/reentrada (idempotência).
+- **Regressões:** mudança sutil em valor padrão, ordem de execução ou efeito colateral que altera comportamento anterior válido.
 
 ---
 
-## Revisor 4 — Testes, Performance & Confiabilidade
-Foco: prova de que o código funciona hoje e aguenta carga/falhas reais.
-- **Testes:** lógica nova ou bug fix sem teste correspondente; testes que não cobrem erro/bordas; assertions fracas ou mocks que escondem a lógica real; testes flaky (dependência de tempo/rede/ordem).
-- **Confiabilidade:** `catch` vazio engolindo erros; recursos não fechados (conexões, arquivos, listeners, timers); ausência de timeout/retry seguro em chamadas externas.
-- **Performance óbvia:** consultas N+1 em loops, carregamento sem paginação de tabelas inteiras, recálculo pesado dentro de loops ou renders frequentes, bloqueio síncrono de event loop.
+## Revisor 3 — Segurança (OWASP — `rules/seguranca.md`)
+Foco: vulnerabilidades exploráveis e vazamento de dados.
+- **Injeção:** SQLi, NoSQLi, command injection (`sh -c` / `eval`), XSS (`innerHTML`/`dangerouslySetInnerHTML`), path traversal.
+- **Auth & Authz:** rota ou mutação sem checagem de autenticação ou sem validação de posse do recurso (IDOR / escalada de privilégio).
+- **Segredos e Privacidade:** tokens, senhas, API keys hardcoded; exposição de PII ou stack traces internos em logs ou respostas ao cliente.
+- **Fronteiras Externas:** payloads sem validação de schema/limites, SSRF, CORS aberto com credenciais, chamadas externas sem timeout.
 
 ---
 
-## Revisor 5 — Tradução (i18n) & Contratos
-Foco: consistência multilíngue (quando i18n ativo) e estabilidade de contratos.
-- **i18n (se ativo no projeto):**
-  - Strings visíveis ao usuário escritas diretamente no código (hardcoded) em vez de chave de tradução.
-  - Chaves adicionadas em um idioma mas faltando nos outros idiomas suportados.
-  - Divergência de placeholders (`{user}`, `%s`, `{{count}}`) ou pluralização quebrada entre idiomas.
-  - Concatenação de frases traduzidas que quebra gramática em outros idiomas.
+## Revisor 4 — Testes, Confiabilidade & Performance
+Foco: prova de funcionamento e resiliência real.
+- **Qualidade dos Testes:** lógica nova ou bug fix sem teste correspondente; ausência de casos de borda/erro; testes fraudados (assertions fracas, `skip`, mock da própria lógica sob teste).
+- **Cobertura E2E / Browser:** se a tarefa alterou fluxos web/UI, `testes-browser` validou Console, Network e fluxos reais?
+- **Confiabilidade:** `catch` vazio engolindo erros; recursos não fechados (conexões, arquivos, listeners, timers); estados parciais sem rollback em falha.
+- **Performance óbvia:** queries N+1 em loops, carregamento sem paginação, recálculo pesado em renders/loops, bloqueio síncrono do event loop.
+
+---
+
+## Revisor 5 — Tradução (i18n) & Contratos Públicos
+Foco: consistência multilíngue e estabilidade de interfaces.
+- **i18n (quando ativo no projeto):**
+  - Qualquer string visível ao usuário hardcoded em código/componentes.
+  - Chave adicionada em um idioma e faltando nos outros.
+  - Divergência de placeholders (`{var}`, `{{count}}`, `%s`) ou concatenação de frases traduzidas.
 - **Contratos Públicos:**
-  - Alteração incompatível (*breaking change*) em payload de API, tipos exportados, eventos ou formatos de arquivo sem versionamento/aviso.
+  - *Breaking change* em payload HTTP, assinatura exportada, schema de banco, evento ou formato de arquivo sem aviso/versionamento.

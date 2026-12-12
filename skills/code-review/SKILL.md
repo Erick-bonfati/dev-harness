@@ -1,69 +1,56 @@
 ---
 name: code-review
 description: >-
-  Use this skill to perform a high-signal, multi-agent code review on a git diff
-  or set of changed files. Spawns specialized parallel reviewer agents
-  (architecture, logic/bugs, security, tests/reliability, i18n/contracts) and
-  runs a synthesizer/validator pass to eliminate noise and false positives.
+  MANDATORY pre-commit multi-agent code review skill. Spawns 5 specialized
+  parallel reviewer agents (architecture & shared blast radius, logic/bugs &
+  business rules, security, tests/reliability/perf, i18n/contracts) plus a
+  synthesizer/validator pass to eliminate false positives, and stamps the
+  deterministic review gate on approval.
 ---
 
-# Skill: Code Review Multi-Agente
+# Skill: Code Review Multi-Agente (Obrigatório Pré-Commit)
 
-Baseada em boas práticas de revisão multi-agente: em vez de pedir para um único prompt "revisar tudo" (o que dilui atenção e gera falsos positivos), esta skill divide o diff em **dimensões especializadas executadas em paralelo** e passa os achados por um **Sintetizador/Validador**.
+**Regra Principal:** nenhum commit/push pode ser liberado sem `deslop` + `code-review` aprovados no diff atual.
 
-Consulte as rubricas completas em [reviewer-rubrics.md](./references/reviewer-rubrics.md).
+Esta skill divide a revisão em **5 revisores especializados em paralelo** (evitando diluição de contexto) seguidos por **1 Sintetizador/Validador** que elimina falsos positivos e ruído.
 
----
-
-## 1. Pré-checagem Determinística (Não desperdice IA com estilo)
-- Antes de acionar revisores de IA, garanta que o **linter e typechecker** do projeto rodaram.
-- Revisores de IA **NÃO** comentam formatação, espaçamento ou nitpicks subjetivos cobertos por linter.
+Consulte as rubricas completas em [reviewer-rubrics.md](./references/reviewer-rubrics.md) e o roteamento de modelos em `models.config.json`.
 
 ---
 
-## 2. Roteamento Inteligente do Diff
-1. Obtenha o diff exato (`git diff` ou `git diff --staged` ou `git diff main...HEAD`) e a lista de arquivos alterados (`git status --short`).
-2. Carregue `PROJECT_CONTEXT.md` (se existir) para saber arquitetura e se **i18n** está ativo.
-3. Decida quais dos **5 Revisores Especializados** precisam rodar (economize tokens pulando irrelevantes — ex.: mudança puramente em docs não precisa de Segurança):
-   - **Revisor 1 — Arquitetura & Design** (sempre que houver código novo/refatorado)
-   - **Revisor 2 — Lógica, Bugs & Edge Cases** (sempre que houver alteração de lógica)
-   - **Revisor 3 — Segurança** (sempre que tocar entrada de usuário, auth, banco, rede, arquivos, configs ou dependências)
-   - **Revisor 4 — Testes, Performance & Confiabilidade** (sempre que houver código de produção ou testes)
-   - **Revisor 5 — Tradução (i18n) & Contratos** (sempre que o projeto usar i18n OU alterar UI/contratos de API)
+## 1. Pré-requisitos Obrigatórios
+1. O diff já deve ter passado por **`deslop`** e pelos **sensores determinísticos** (linter, typecheck, testes). Revisores de IA **não** perdem tempo com formatação coberta por linter.
+2. Obtenha o diff real (`git diff` + arquivos novos da tarefa) e carregue `PROJECT_CONTEXT.md` e `docs/BUSINESS_RULES.md` (se existirem).
 
 ---
 
-## 3. Execução Paralela dos Revisores
-Dispare os revisores selecionados **em paralelo** (usando subagentes `research` em modo somente leitura, ou agentes paralelos no seu runtime), passando para cada um:
-- Apenas a sua **rubrica específica** de [reviewer-rubrics.md](./references/reviewer-rubrics.md),
-- O diff relevante + contexto local necessário,
-- Regra rígida anti-ruído: **"Só reporte achados de alta confiança com arquivo e linha exatos. Na dúvida, NÃO comente."**
+## 2. Roteamento dos 5 Revisores Paralelos
+Acione apenas os revisores relevantes ao diff usando os perfis de `models.config.json`:
+1. **Arquitetura, Design & *Blast Radius* (`architecture_reasoning`):** estrutura, fronteiras, **impacto em locais compartilhados (`shared/`/`core/`/utils/tipos globais)** e violações de `rules/arquitetura.md`.
+2. **Lógica, Bugs & Regras de Negócio (`architecture_reasoning`):** edge cases, nulos, concorrência, regressões e conformidade com `docs/BUSINESS_RULES.md` (`RN-XX`).
+3. **Segurança (`architecture_reasoning`):** checklist OWASP de `rules/seguranca.md` (injeção, auth/authz, IDOR, segredos, validação de entrada).
+4. **Testes, Confiabilidade & Performance (`research_fast`):** qualidade real dos testes (anti-trapaça, bordas, cobertura de UI/browser se aplicável), tratamento de erros, leaks e N+1.
+5. **i18n & Contratos Públicos (`research_fast`):** strings hardcoded, paridade de traduções (se i18n ativo) e breaking changes de API/tipos/schema.
+
+Dispare os revisores selecionados **em paralelo** (subagentes `research` em modo somente leitura), cada um recebendo **apenas a sua rubrica** de [reviewer-rubrics.md](./references/reviewer-rubrics.md), o diff relevante e a instrução rígida: *"Na dúvida, não comente. Só reporte achados verificáveis com arquivo e linha exatos."*
 
 ---
 
-## 4. Camada Sintetizadora e Validadora (Anti-Alucinação)
-Após receber os pareceres dos revisores, atue como **Sintetizador/Validador**:
-1. **Validar hipóteses:** para cada bug ou falha apontada, verifique no código real se o problema realmente existe (ex.: confira se uma validação de nulo não já existe 3 linhas acima ou no chamador). Descarte qualquer falso positivo.
-2. **Deduplicar:** agrupe achados sobrepostos de revisores diferentes em um único item claro.
+## 3. Sintetizador e Validador de Hipóteses (`architecture_reasoning`)
+Ao receber os pareceres:
+1. **Validar cada hipótese no código real:** confirme se o bug ou falha realmente existe (cheque linhas adjacentes e chamadores) e descarte falsos positivos.
+2. **Deduplicar** achados repetidos entre revisores.
 3. **Classificar severidade:**
-   - `Crítico` (bloqueia commit: bug real, vulnerabilidade de segurança, perda de dados, quebra de contrato ou teste fraudado)
-   - `Alto` (deve corrigir antes de finalizar: falha de arquitetura grave, falta de teste em fluxo crítico, erro de i18n/hardcoded)
-   - `Médio` (melhoria relevante de manutenibilidade/performance)
-   - *(Descarte nitpicks irrelevantes.)*
+   - `Crítico` — **BLOQUEIA commit** (bug real, vulnerabilidade, regressão em código compartilhado, quebra de regra de negócio ou teste fraudado).
+   - `Alto` — **BLOQUEIA commit** (violação arquitetural séria, falta de teste em fluxo crítico, texto hardcoded com i18n ativo).
+   - `Médio` — melhoria relevante (não bloqueia, mas recomenda-se corrigir ou registrar).
 
 ---
 
-## 5. Formato do Relatório Final
-
-```markdown
-## Veredito do Code Review: [APROVADO | APROVADO COM RESSALVAS | BLOQUEADO]
-
-- **Revisores acionados:** <lista>
-- **Resumo:** X Críticos | Y Altos | Z Médios
-
-### Achados Bloqueantes (`Crítico` / `Alto`)
-1. **[Crítico | Segurança]** `caminho/arquivo:linha` — Descrição objetiva do problema + impacto real + correção sugerida.
-
-### Melhorias Recomendadas (`Médio`)
-1. **[Médio | Arquitetura]** `caminho/arquivo:linha` — Descrição concisa.
-```
+## 4. Aprovação e Carimbo do Gate Determinístico
+- **Se houver qualquer `Crítico` ou `Alto`:** reporte com arquivo/linha/impacto/fix, corrija o código, re-rode testes + `deslop` e re-valide o `code-review`.
+- **Se ZERO `Crítico` e ZERO `Alto`:** emita `APROVADO` e carimbe o gate:
+  ```bash
+  /home/erick/.gemini/antigravity/scratch/dev-harness/scripts/mark_gate.sh pass code-review .
+  ```
+- Só após `deslop` + `code-review` carimbados o `git-commit` será liberado pelo hook.

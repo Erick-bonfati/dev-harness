@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Git pre-commit hook portável (funciona com Gemini, Codex ou terminal puro).
+# Copie para .git/hooks/pre-commit no seu projeto e dê chmod +x.
+
+set -euo pipefail
+
+HARNESS_ROOT="${DEV_HARNESS_ROOT:-$HOME/.gemini/antigravity/scratch/dev-harness}"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+echo "[Dev Harness pre-commit] Validando gates obrigatórios..."
+
+if [[ -x "$HARNESS_ROOT/scripts/mark_gate.sh" ]]; then
+  "$HARNESS_ROOT/scripts/mark_gate.sh" verify "$REPO_ROOT"
+fi
+
+if [[ -f "$REPO_ROOT/harness.config.json" && -x "$HARNESS_ROOT/scripts/run_gate.sh" ]]; then
+  "$HARNESS_ROOT/scripts/run_gate.sh" "$REPO_ROOT"
+fi

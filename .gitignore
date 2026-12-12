@@ -3,14 +3,19 @@ __pycache__/
 *.py[cod]
 .venv/
 
+# Harness ephemeral gate state
+.harness-state/
+
 # Environment & secrets
 .env
 .env.*
 *.pem
 *.key
 
-# OS / Editor
+# OS / Editor / Obsidian local workspace state
 .DS_Store
 Thumbs.db
 *.swp
 *.bak.*
+knowledge/.obsidian/workspace.json
+knowledge/.obsidian/workspace-mobile.json

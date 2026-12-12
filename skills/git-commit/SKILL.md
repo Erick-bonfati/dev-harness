@@ -1,49 +1,63 @@
 ---
 name: git-commit
 description: >-
-  Use this skill when preparing and creating local atomic Git commits after
-  development, testing, and code review. Enforces passing quality gates,
-  Conventional Commits format, secret scanning, and strictly forbids automatic
-  git push without explicit human approval.
+  Use this skill to create local atomic Git commits and SemVer releases after
+  development. Enforces the mandatory pre-commit gate (run_gate.sh + deslop +
+  code-review stamped for the current diff), Conventional Commits format, and
+  strictly forbids automatic git push without explicit human approval.
 ---
 
-# Skill: Commit Automático Seguro (Local)
+# Skill: Commit Automático Seguro e Versionamento (Fluxo Solo)
 
-Garante histórico Git limpo, rastreável e sempre verde — **criando commits locais automaticamente somente após os gates passarem, e NUNCA executando `git push` sem aprovação explícita.**
+Cria commits locais atômicos (e tags SemVer quando fechar marcos) **somente após todos os gates obrigatórios passarem**.
+
+Consulte `rules/git-e-versionamento.md`.
 
 ---
 
-## 1. Guardrails Rígidos
-- **NUNCA** rode `git push`, `git push --force`, `git commit --no-verify` ou `git reset --hard` sem autorização explícita do usuário.
-- **NUNCA** faça commit na branch `main`/`master` se o repositório adotar fluxo de feature branches (verifique a branch atual com `git branch --show-current`).
-- **NUNCA** inclua arquivos `.env`, chaves privadas, credenciais, arquivos temporários ou builds gerados.
+## 1. Guardrails Rígidos (Reforçados por Hook `PreToolUse`)
+- **NUNCA** execute `git commit` se `deslop` ou `code-review` não estiverem aprovados e carimbados para o diff atual (`scripts/mark_gate.sh verify .`).
+- **NUNCA** execute `git push`, `git push --tags`, `git push --force` ou `git commit --no-verify` sem aprovação explícita do usuário.
+- **NUNCA** dê `git add -A` cego nem inclua `.env`, chaves privadas ou lixo temporário.
 
 ---
 
 ## 2. Fluxo Obrigatório Pré-Commit
 
-1. **Inspecionar o estado do repositório:**
-   - Rode `git status` e `git diff --stat`.
-   - Verifique se há arquivos sensíveis ou lixo acidental fora do escopo.
+1. **Verificar Status dos Gates Obrigatórios:**
+   - Rode:
+     ```bash
+     /home/erick/.gemini/antigravity/scratch/dev-harness/scripts/mark_gate.sh verify .
+     ```
+   - Se `deslop` ou `code-review` estiver ausente ou expirado (porque houve edição depois), **PARE** e execute a etapa faltante antes de tentar commitar.
 
-2. **Rodar o Gate Determinístico (Obrigatório):**
-   - Se existir `harness.config.json`, rode `scripts/run_gate.sh`.
-   - Caso contrário, rode os comandos de lint, typecheck e testes documentados no `PROJECT_CONTEXT.md`.
-   - **Se o gate falhar: ABORTE o commit** e corrija o problema primeiro.
+2. **Rodar o Pipeline Determinístico Local:**
+   - Se o projeto tiver `harness.config.json`:
+     ```bash
+     /home/erick/.gemini/antigravity/scratch/dev-harness/scripts/run_gate.sh .
+     ```
+   - Se qualquer etapa falhar (`lint`, `typecheck`, `tests`, `build`, `i18n`, `secrets`): **ABORTE** o commit e corrija primeiro.
 
-3. **Fatiamento Atômico (Separar responsabilidades):**
-   - Se houver mudanças logicamente independentes (ex.: uma refatoração + uma nova feature + atualização de traduções), agrupe em commits atômicos separados via `git add <arquivos>` — nunca dê `git add -A` cego.
-   - Cada commit deve deixar o projeto em estado compilável e com testes passando.
+3. **Fatiamento Atômico (Fluxo Solo por Commit):**
+   - Inspecione `git status --short` e `git diff --stat`.
+   - Agrupe arquivos por responsabilidade lógica com `git add <arquivos>` (ex.: commit 1 `feat(...)`, commit 2 `test(...)` se separado, ou feature + seu teste no mesmo commit atômico compilável).
+   - **Nota:** se dividir em múltiplos commits, garanta que cada commit intermediário compila e passa testes.
 
-4. **Formato de Mensagem (Conventional Commits):**
+4. **Mensagem (Conventional Commits):**
    ```text
    <tipo>(<escopo-opcional>): <descrição imperativa curta em até 72 chars>
 
-   [corpo opcional explicando o PORQUÊ da mudança, não repetindo o diff]
+   [corpo opcional explicando o PORQUÊ da mudança]
    ```
-   - Tipos aceitos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `i18n`, `ci`.
+   Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `perf`, `i18n`, `chore`, `ci`.
 
-5. **Executar Commit Local e Reportar:**
-   - Crie o(s) commit(s) local(is) com `git commit`.
-   - Confirme com `git log -n <N> --oneline` e `git status`.
-   - Informe os hashes e mensagens criadas, e **pergunte ao usuário** se deseja fazer `git push`.
+5. **Versionamento SemVer (Opcional — Quando Fechar um Marco/Release):**
+   - Se o usuário pediu para fechar versão (ou marco relevante foi entregue), sugira o nível (`patch`, `minor`, `major`) e, com confirmação, rode:
+     ```bash
+     /home/erick/.gemini/antigravity/scratch/dev-harness/scripts/release_version.sh <patch|minor|major> .
+     ```
+
+6. **Relatório e Pedido de Aprovação para Push:**
+   - Mostre `git log -n <N> --oneline` e `git status --short`.
+   - **Pergunte explicitamente** ao usuário se deseja fazer `git push` (e `git push --tags`, se houve release).
+   - Lembre de executar **`aprendizado`** se a tarefa trouxe lições duráveis.

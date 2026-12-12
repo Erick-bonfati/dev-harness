@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "description": "Roteamento de perfis abstratos de modelo por responsabilidade. Hoje configurado para Gemini, mas pronto para plugar Codex/OpenAI ou outros provedores no futuro sem reescrever nenhuma skill.",
+  "active_provider": "gemini",
+  "profiles": {
+    "research_fast": {
+      "purpose": "Exploração rápida de arquivos, varredura de dependências, checagens de alto volume e roteamento inicial.",
+      "gemini": {
+        "subagent_model": "flash",
+        "fallback": "flash_lite"
+      },
+      "codex": {
+        "model": "gpt-5-codex-mini",
+        "cli_command": "codex exec --model gpt-5-codex-mini"
+      }
+    },
+    "browser_qa": {
+      "purpose": "Execução de testes automatizados E2E no navegador (Chrome DevTools MCP ou subagente browser).",
+      "gemini": {
+        "subagent_model": "flash",
+        "fallback": "inherit"
+      },
+      "codex": {
+        "model": "gpt-5-codex",
+        "cli_command": "codex exec"
+      }
+    },
+    "implementation_balanced": {
+      "purpose": "Desenvolvimento incremental de features, escrita de testes unitários e limpeza deslop.",
+      "gemini": {
+        "subagent_model": "inherit",
+        "fallback": "pro"
+      },
+      "codex": {
+        "model": "gpt-5-codex",
+        "cli_command": "codex exec --full-auto"
+      }
+    },
+    "architecture_reasoning": {
+      "purpose": "Bootstrap de projeto, orquestração complexa, decisões arquiteturais, causa raiz de bugs difíceis e revisão de segurança/arquitetura.",
+      "gemini": {
+        "subagent_model": "pro",
+        "fallback": "inherit"
+      },
+      "codex": {
+        "model": "gpt-5-codex-high",
+        "cli_command": "codex exec --reasoning high"
+      }
+    }
+  },
+  "stage_routing": {
+    "bootstrap-projeto": "architecture_reasoning",
+    "orquestracao": "architecture_reasoning",
+    "investigacao": "research_fast",
+    "desenvolvimento": "implementation_balanced",
+    "testes": "implementation_balanced",
+    "testes-browser": "browser_qa",
+    "resolucao-bugs": "architecture_reasoning",
+    "deslop": "implementation_balanced",
+    "code-review-architecture": "architecture_reasoning",
+    "code-review-logic": "architecture_reasoning",
+    "code-review-security": "architecture_reasoning",
+    "code-review-tests-perf": "research_fast",
+    "code-review-i18n-contracts": "research_fast",
+    "code-review-synthesizer": "architecture_reasoning",
+    "git-commit": "research_fast",
+    "aprendizado": "research_fast"
+  }
+}
