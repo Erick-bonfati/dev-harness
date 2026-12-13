@@ -27,10 +27,10 @@ dev-harness/
 ├── AGENTS.md                   # Regras globais enxutas (carregadas sempre)
 ├── models.config.json          # Perfis abstratos de modelo (Gemini hoje, Codex-ready)
 ├── rules/                      # 6 módulos de regras profundas (arquitetura, qualidade, testes, segurança, git, aprendizado)
-├── skills/                     # 13 skills especializadas (11 de engenharia + find-offers + study-note)
+├── skills/                     # 14 skills especializadas (11 de engenharia + handoff + find-offers + study-note)
 ├── hooks/                      # Hooks determinísticos Antigravity (SessionStart + PreToolUse gate de commit/push)
-├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, check_study_note.py, release_version.sh, worktree_manager.sh, install_global.sh
-├── templates/                  # PROJECT_CONTEXT.md, BUSINESS_RULES.md, harness.config.json, git-hooks/pre-commit
+├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, check_study_note.py, check_handoff.py, release_version.sh, worktree_manager.sh, install_global.sh
+├── templates/                  # PROJECT_CONTEXT.md, BUSINESS_RULES.md, HANDOFF.md, harness.config.json, git-hooks/pre-commit
 ├── knowledge/                  # Vault compatível com Obsidian (bugs/, padroes/, validacoes/, projetos/, estudos/)
 └── docs/                       # COMO-CRIAR-REGRAS.md
 ```

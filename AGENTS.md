@@ -27,6 +27,7 @@ Regras globais de engenharia aplicadas a todos os projetos. Para manter alto sin
 - **Testes unitários junto com o desenvolvimento:** escrever e rodar testes unitários a cada unidade implementada; rodar `browser-testing` após integrar a feature web/UI.
 - **Evidência real antes de concluir:** nunca declarar pronto sem saída real verde dos comandos executados e verificação do efeito no destino.
 - **Orçamento e condição de parada:** se o mesmo erro persistir por 2–3 tentativas sem progresso real (ou se uma operação externa ficar em estado ambíguo), interromper o loop, registrar tentativas e causa provável e devolver a decisão ao humano — nunca insistir no escuro nem reenviar ação ambígua.
+- **Higiene de sessão e handoff proativo:** ao fechar uma fase grande (ex.: `project-bootstrap` ou `development + testing`), mudar de módulo ou acumular vários ciclos de debug no mesmo chat, sugerir proativamente rodar `handoff` para salvar `.harness-state/HANDOFF.md` e continuar em um chat limpo.
 - **Registrar aprendizado ao finalizar:** ativar `learning` após bugs relevantes, decisões arquiteturais ou novas validações descobertas.
 
 ### PERGUNTE ANTES (Aprovação Humana Obrigatória)
@@ -59,6 +60,7 @@ Regras globais de engenharia aplicadas a todos os projetos. Para manter alto sin
 | 7. Revisão Multi-Agente completa (**Obrigatório**) | `code-review` | `rules/seguranca.md`, `rules/arquitetura.md` |
 | 8. Gate determinístico + Commit atômico / Versão SemVer | `git-commit` | `rules/git-e-versionamento.md` |
 | 9. Salvar aprendizados (Obsidian) e evoluir o harness | `learning` | `rules/aprendizado.md` |
+| *. Trocar de chat/CLI sem perder contexto (`save` / `resume`) | `handoff` | `templates/HANDOFF.md` |
 
 ---
 

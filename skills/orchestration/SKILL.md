@@ -48,6 +48,9 @@ Antes de delegar subtarefas a subagentes ou CLIs, consulte `/home/erick/.gemini/
 ### D. Trabalho Paralelo com Múltiplos Agentes / CLIs
 Leia [multi-agent-worktrees.md](./references/multi-agent-worktrees.md). Regra rígida: **1 Git Worktree isolado por agente escritor** (`scripts/worktree_manager.sh`), contratos congelados antes do fan-out e `run_gate.sh` verde a cada integração.
 
+### E. Handoff entre Chats / Fases (Anti-Context Rot)
+Ao concluir uma fase grande, mudar de módulo ou acumular vários ciclos longos de debug no mesmo chat, **sugira proativamente ao usuário** rodar a skill `handoff` (grava `.harness-state/HANDOFF.md` validado por `scripts/check_handoff.py`) para abrir um chat limpo e retomar sem degradação de contexto.
+
 ---
 
 ## 3. Regra de Interrupção (Anti-Loop)
