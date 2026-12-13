@@ -1,4 +1,4 @@
-# AGENTS.md — Dev Harness (Em Desenvolvimento · Agnóstico de Stack e Modelo)
+# AGENTS.md — Dev Harness v1.0.0 (Agnóstico de Stack e Modelo)
 
 Regras globais de engenharia aplicadas a todos os projetos. Para manter alto sinal sem poluir o contexto, detalhes profundos ficam modularizados em `rules/*.md` e nas skills sob demanda (`skills/*/SKILL.md`).
 

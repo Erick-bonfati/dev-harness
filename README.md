@@ -1,6 +1,6 @@
-# Dev Harness (Em Desenvolvimento) — Ecossistema Agnóstico de Desenvolvimento com IA
+# Dev Harness v1.0.0 — Ecossistema Agnóstico de Desenvolvimento com IA
 
-> **Status:** em desenvolvimento ativo (`v0.x` — primeira versão ainda em construção). Documentação e regras do ecossistema ficam em **português**; todo código, banco de dados e comentários dos **projetos desenvolvidos** seguem padrão estrito em **inglês** (`rules/qualidade-codigo.md`).
+> **Versão:** `v1.0.0` (primeira versão estável pronta para uso em projetos reais). Documentação e regras do ecossistema ficam em **português**; todo código, banco de dados e comentários dos **projetos desenvolvidos** seguem padrão estrito em **inglês** (`rules/qualidade-codigo.md`).
 
 Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA** — agnóstico de stack, pronto para **Gemini hoje e Codex no futuro**, com regras modulares profundas, hooks determinísticos, gate rígido de **`deslop` + `code-review` multi-agente**, testes unitários + testes reais no Chrome, versionamento SemVer para fluxo solo e base de aprendizado compatível com **Obsidian**.
 

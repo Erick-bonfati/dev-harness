@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Antigravity SessionStart Hook — Dev Harness (em desenvolvimento).
+Antigravity SessionStart Hook — Dev Harness v1.0.0.
 Injeta lembrete curto no início da sessão sobre o fluxo obrigatório e base de aprendizados.
 """
 
@@ -17,7 +17,7 @@ def main() -> int:
             {
                 "systemMessage": {
                     "systemMessage": (
-                        "Dev Harness ativo (em desenvolvimento). Fluxo obrigatório: "
+                        "Dev Harness v1.0.0 ativo. Fluxo obrigatório: "
                         "project-bootstrap (se novo) -> orchestration (models.config.json) -> "
                         "investigation (checar knowledge/ e blast radius) -> development + testing -> "
                         "browser-testing (se web/UI) -> deslop -> code-review multi-agente -> git-commit -> learning. "
