@@ -1,5 +1,5 @@
 ---
-name: aprendizado
+name: learning
 description: >-
   Use this skill at the end of a non-trivial task, bug fix, or project milestone
   to capture durable engineering lessons (bugs, architecture patterns,

@@ -1,5 +1,5 @@
 ---
-name: testes
+name: testing
 description: >-
   Use this skill alongside development (or during test audits) to design, write,
   and run deterministic unit and integration tests. Enforces AAA structure,
@@ -9,7 +9,7 @@ description: >-
 
 # Skill: Testes Unitários e de Integração (Camada 1)
 
-Executa **junto com o `desenvolvimento`** para provar cada unidade de regra de negócio rapidamente, antes de subir a aplicação para `testes-browser` (Camada 2).
+Executa **junto com o `development`** para provar cada unidade de regra de negócio rapidamente, antes de subir a aplicação para `browser-testing` (Camada 2).
 
 Consulte `rules/testes-e-qa.md`.
 
@@ -35,4 +35,4 @@ Para cada unidade de domínio / regra `RN-XX` de `docs/BUSINESS_RULES.md`:
 1. Prefira testar funções puras do **Functional Core** sem mocks; injete dependências (repositórios, clock, HTTP) nas fronteiras.
 2. Rode o comando real definido em `harness.config.json` / `PROJECT_CONTEXT.md`.
 3. Reporte: comando exato, total de testes passados/falhos e cenários cobertos.
-4. Em projetos web/UI, após finalizar os unitários/integração, encadeie com **`testes-browser`**.
+4. Em projetos web/UI, após finalizar os unitários/integração, encadeie com **`browser-testing`**.

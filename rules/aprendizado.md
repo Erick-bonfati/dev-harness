@@ -6,7 +6,7 @@ O harness não é estático: cada projeto, bug resolvido e padrão bem-sucedido 
 
 ## 1. Quando Registrar um Aprendizado (Gatilhos)
 
-Acione a skill `aprendizado` sempre que acontecer qualquer um destes eventos:
+Acione a skill `learning` sempre que acontecer qualquer um destes eventos:
 - Um **bug não-trivial** foi resolvido (principalmente bugs de ambiente, edge cases, integrações ou regressões em código compartilhado).
 - Um **padrão de arquitetura ou código** funcionou excepcionalmente bem e deve ser replicado.
 - Uma **validação nova** foi descoberta (ex.: um check que pegou um problema antes de ir para produção).
@@ -22,6 +22,7 @@ Todas as notas seguem Markdown puro com **YAML frontmatter**, **tags** e **`[[wi
 - `knowledge/padroes/` — Padrões arquiteturais, snippets e receitas reutilizáveis.
 - `knowledge/validacoes/` — Checks, regras de QA, armadilhas de i18n/segurança/browser.
 - `knowledge/projetos/` — Diário técnico e lições por projeto.
+- `knowledge/estudos/` — Notas estruturadas e idempotentes de estudos (skill `study-note`).
 
 ---
 

@@ -60,4 +60,4 @@ Consulte `rules/git-e-versionamento.md`.
 6. **Relatório e Pedido de Aprovação para Push:**
    - Mostre `git log -n <N> --oneline` e `git status --short`.
    - **Pergunte explicitamente** ao usuário se deseja fazer `git push` (e `git push --tags`, se houve release).
-   - Lembre de executar **`aprendizado`** se a tarefa trouxe lições duráveis.
+   - Lembre de executar **`learning`** se a tarefa trouxe lições duráveis.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala ou sincroniza o Dev Harness v2 (AGENTS.md + rules/ + models.config.json +
+# Instala ou sincroniza o Dev Harness (AGENTS.md + rules/ + models.config.json +
 # skills/ + hooks/ + hooks.json) para o escopo global em ~/.gemini/config/.
 #
 # Uso:
@@ -86,7 +86,18 @@ sync_dir "$HARNESS_ROOT/rules" "$TARGET_ROOT/rules"
 sync_file "$HARNESS_ROOT/models.config.json" "$TARGET_ROOT/models.config.json"
 echo "[CORE] AGENTS.md, rules/ e models.config.json sincronizados"
 
-# 2. Todas as skills
+# 2. Remover symlinks órfãos de skills antigas/renomeadas deste harness e sincronizar as atuais
+if $USE_SYMLINK; then
+  for existing in "$TARGET_ROOT/skills"/*; do
+    [[ -L "$existing" ]] || continue
+    link_target="$(readlink "$existing" || true)"
+    if [[ "$link_target" == "$HARNESS_ROOT/skills/"* && ! -e "$existing" ]]; then
+      echo "[PRUNE] Removendo symlink obsoleto: $existing -> $link_target"
+      do_action rm -f "$existing"
+    fi
+  done
+fi
+
 for skill_dir in "$HARNESS_ROOT/skills"/*; do
   [[ -d "$skill_dir" ]] || continue
   skill_name="$(basename "$skill_dir")"
@@ -106,5 +117,5 @@ echo ""
 if $DRY_RUN; then
   echo "Dry-run concluído. Nenhum arquivo foi alterado."
 else
-  echo "Instalação global v2 concluída com sucesso em $TARGET_ROOT."
+  echo "Instalação global do Dev Harness concluída com sucesso em $TARGET_ROOT."
 fi

@@ -1,7 +1,7 @@
 # BUSINESS_RULES.md — Regras de Negócio do Projeto
 
-> Criado na etapa `bootstrap-projeto` antes de escrever a primeira linha de código.
-> Serve como fonte da verdade para `desenvolvimento`, `testes` e `code-review`.
+> Criado na etapa `project-bootstrap` antes de escrever a primeira linha de código.
+> Serve como fonte da verdade para `development`, `testing` e `code-review`.
 
 ---
 

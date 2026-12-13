@@ -1,5 +1,5 @@
 ---
-name: testes-browser
+name: browser-testing
 description: >-
   Use this skill to run real automated browser/E2E tests against the running web
   application after developing a feature or fix. Uses the Chrome DevTools MCP
@@ -50,4 +50,4 @@ Entregue relatório curto:
 - **URL testada:** `http://localhost:...`
 - **Cenários verificados:** lista com `PASS`/`FAIL`
 - **Console & Network:** status objetivo
-- **Ação corretiva:** se qualquer item falhar, volte para `resolucao-bugs` / `desenvolvimento` antes de seguir para `deslop`.
+- **Ação corretiva:** se qualquer item falhar, volte para `bug-fixing` / `development` antes de seguir para `deslop`.

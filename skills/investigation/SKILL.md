@@ -1,5 +1,5 @@
 ---
-name: investigacao
+name: investigation
 description: >-
   Use this skill in read-only mode before modifying code, when exploring an
   unfamiliar codebase, checking past lessons in knowledge/, mapping
@@ -17,7 +17,7 @@ Garante clareza arquitetural, aderência às regras de negócio e mapeamento de 
 
 1. **Ler Contexto e Regras do Projeto:**
    - Leia `PROJECT_CONTEXT.md`, `docs/BUSINESS_RULES.md`, `harness.config.json` e `AGENTS.md` local (se existirem).
-   - Identifique stack, comandos de teste/lint/build, se há UI web (para `testes-browser`) e se `i18n` está ativo.
+   - Identifique stack, comandos de teste/lint/build, se há UI web (para `browser-testing`) e se `i18n` está ativo.
 
 2. **Consultar Memória de Aprendizados (`knowledge/`):**
    - Faça busca rápida em `/home/erick/.gemini/antigravity/scratch/dev-harness/knowledge/` por notas relacionadas à stack, bugs similares ou padrões recomendados.

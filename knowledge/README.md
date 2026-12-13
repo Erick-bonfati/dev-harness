@@ -11,7 +11,8 @@ Esta pasta é um **Vault pronto para o Obsidian** (Markdown puro com frontmatter
 - `padroes/` — Padrões arquiteturais e soluções reutilizáveis que funcionaram bem.
 - `validacoes/` — Regras de QA, browser, segurança e i18n descobertas na prática.
 - `projetos/` — Retrospectivas e aprendizados consolidados por projeto.
+- `estudos/` — Notas estruturadas e idempotentes de PDFs, artigos e aulas (geradas pela skill `study-note`).
 
 ## Ciclo de Promoção
-- **1ª vez:** registra nota aqui via skill `aprendizado`.
+- **1ª vez:** registra nota aqui via skill `learning`.
 - **2ª vez (ou risco crítico):** promove para regra em `rules/*.md`, `skills/*/SKILL.md` ou sensor determinístico em `scripts/run_gate.sh`.

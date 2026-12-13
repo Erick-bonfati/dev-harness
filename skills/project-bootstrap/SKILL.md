@@ -1,5 +1,5 @@
 ---
-name: bootstrap-projeto
+name: project-bootstrap
 description: >-
   Use this skill at the start of any new software project or when onboarding an
   existing repository into the dev-harness. Conducts a short alignment on
@@ -19,7 +19,7 @@ Define o contrato técnico e as regras de negócio **antes** da primeira linha d
    - Qual problema o projeto resolve e o que está **fora de escopo** na v1?
    - Quais são as **regras de negócio principais** (`RN-01`, `RN-02`, ...)?
    - Qual a stack/linguagem desejada (ou já existente no repo)?
-   - Tem interface Web/UI (ativa `testes-browser`)? Usa múltiplos idiomas (ativa `i18n`)?
+   - Tem interface Web/UI (ativa `browser-testing`)? Usa múltiplos idiomas (ativa `i18n`)?
 
 2. **Escolher Arquitetura Inicial (Baseada em `rules/arquitetura.md`):**
    - Para projetos novos: propor **Vertical Slice Architecture + Functional Core / Imperative Shell** (fronteiras claras, fácil de testar e otimizado para agentes de IA).
@@ -34,4 +34,4 @@ Define o contrato técnico e as regras de negócio **antes** da primeira linha d
 4. **Consultar Aprendizados Prévios:**
    - Busque em `knowledge/padroes/` e `knowledge/bugs/` se existem lições relevantes para a stack escolhida e cite-as no plano inicial.
 
-5. **Confirmar com o Usuário antes de iniciar `orquestracao` / `desenvolvimento`.**
+5. **Confirmar com o Usuário antes de iniciar `orchestration` / `development`.**

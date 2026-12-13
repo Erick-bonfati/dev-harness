@@ -1,4 +1,4 @@
-# Rubricas dos 5 Revisores Especializados (Multi-Agente v2)
+# Rubricas dos 5 Revisores Especializados (Multi-Agente)
 
 Cada revisor recebe **somente** sua rubrica abaixo + o diff + arquivos adjacentes necessários (chamadores, regras de negócio, testes).
 **Regra universal anti-ruído:** retorne lista estruturada com `severity`, `file`, `line`, `issue`, `evidence`, `suggested_fix`. Se não houver problema real de alta confiança, retorne exatamente `NENHUM_ACHADO`. **Nunca invente achados para preencher relatório.**
@@ -11,7 +11,7 @@ Foco: saúde estrutural e proteção contra regressões silenciosas em projetos 
 - **Extração prematura:** código específico de 1 feature foi jogado indevidamente em `shared/` (violando Regra da Terceira Ocorrência)?
 - **Fronteiras e Camadas (`rules/arquitetura.md`):** vazamento de infraestrutura/DB para o domínio puro, imports cruzados em internos privados de outra feature, dependências circulares.
 - **SRP e Complexidade:** *God functions/files*, abstrações vazias ou over-engineering desnecessário.
-- **Padrões Locais:** divergência não justificada em relação a `PROJECT_CONTEXT.md`.
+- **Padrões Locais e Idioma do Código:** divergência não justificada em relação a `PROJECT_CONTEXT.md`; em projetos desenvolvidos, qualquer função, classe, arquivo, variável, migration, tabela/coluna de banco ou comentário fora do **inglês**; ausência de comentário objetivo em inglês em conjunto complexo de funções.
 
 ---
 
@@ -36,7 +36,7 @@ Foco: vulnerabilidades exploráveis e vazamento de dados.
 ## Revisor 4 — Testes, Confiabilidade & Performance
 Foco: prova de funcionamento e resiliência real.
 - **Qualidade dos Testes:** lógica nova ou bug fix sem teste correspondente; ausência de casos de borda/erro; testes fraudados (assertions fracas, `skip`, mock da própria lógica sob teste).
-- **Cobertura E2E / Browser:** se a tarefa alterou fluxos web/UI, `testes-browser` validou Console, Network e fluxos reais?
+- **Cobertura E2E / Browser:** se a tarefa alterou fluxos web/UI, `browser-testing` validou Console, Network e fluxos reais?
 - **Confiabilidade:** `catch` vazio engolindo erros; recursos não fechados (conexões, arquivos, listeners, timers); estados parciais sem rollback em falha.
 - **Performance óbvia:** queries N+1 em loops, carregamento sem paginação, recálculo pesado em renders/loops, bloqueio síncrono do event loop.
 

@@ -9,7 +9,7 @@ promoted_to_rule: true
 # Vertical Slice + Functional Core / Imperative Shell para Agentes de IA
 
 ## Contexto
-Pesquisa inicial para definir o padrão arquitetural base da skill `desenvolvimento` no `dev-harness` v2 (agnóstico de linguagem/stack).
+Pesquisa inicial para definir o padrão arquitetural base da skill `development` no `dev-harness` em desenvolvimento (agnóstico de linguagem/stack).
 
 ## Descoberta / Causa Raiz
 Arquiteturas com excesso de camadas horizontais separadas (ex.: Clean Architecture tradicional espalhando 1 feature em 6 pastas técnicas) aumentam muito o número de arquivos que a IA precisa ler, causando *context rot* e erros de integração.

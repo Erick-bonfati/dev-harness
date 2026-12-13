@@ -24,7 +24,8 @@ Consulte o catálogo completo de 10 defeitos em `rules/qualidade-codigo.md`.
    - Confirme se há edições fora do escopo (*drive-by edits*) em arquivos que não precisavam mudar — se houver, reverta apenas essas sobras.
 
 2. **Passar o Pente Fino Anti-Slop (Catálogo de `rules/qualidade-codigo.md`):**
-   - [ ] Remover comentários óbvios/narrativos (`// define variável`, `// alterado conforme pedido`); manter apenas comentários que explicam o *porquê* de decisões não óbvias.
+   - [ ] Remover comentários óbvios/narrativos (`// set variable`, `// changed as requested`), **preservando comentários objetivos em inglês** em conjuntos complexos de funções e decisões não óbvias para futuros agentes.
+   - [ ] Em projetos desenvolvidos, confirmar que nomes de funções, classes, arquivos, variáveis, migrations, tabelas/colunas de banco e comentários estão todos em **inglês**.
    - [ ] Remover imports não usados, variáveis mortas, funções órfãs e blocos comentados.
    - [ ] Remover logs de debug (`console.log`, `print("DEBUG")`, `debugger`).
    - [ ] Eliminar wrappers/abstrações vazias que apenas repassam chamadas sem valor.

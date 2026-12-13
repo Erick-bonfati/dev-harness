@@ -1,6 +1,6 @@
 # Regras de Segurança (Checklist Prático OWASP)
 
-Aplicadas durante `desenvolvimento` e auditadas pelo Revisor de Segurança no `code-review` multi-agente.
+Aplicadas durante `development` e auditadas pelo Revisor de Segurança no `code-review` multi-agente.
 
 ---
 

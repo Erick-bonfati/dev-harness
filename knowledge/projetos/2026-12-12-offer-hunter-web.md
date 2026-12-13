@@ -6,10 +6,10 @@ tags: [harness, multi-agent, code-review, python, vanilla-js, e2e]
 promoted_to_rule: false
 ---
 
-# Retrospectiva — Primeiro Teste Ponta a Ponta do Dev Harness v2 (`offer-hunter-web`)
+# Retrospectiva — Primeiro Teste Ponta a Ponta do Dev Harness (`offer-hunter-web`)
 
 ## Contexto
-Construção completa de uma aplicação web do Harness de Caça de Ofertas (chat NL + filtros + aprovados/descartados transparentes + memória persistente + inbox manual) passando por todas as 9 etapas do `dev-harness` v2 com agentes paralelos (Backend + Frontend + Browser QA + 4 Revisores de Code Review).
+Construção completa de uma aplicação web do Harness de Caça de Ofertas (chat NL + filtros + aprovados/descartados transparentes + memória persistente + inbox manual) passando por todas as 9 etapas do `dev-harness` (em desenvolvimento) com agentes paralelos (Backend + Frontend + Browser QA + 4 Revisores de Code Review).
 
 ## Descobertas / O que o Harness Pegou de Verdade
 1. **Agentes paralelos (Backend + Frontend) exigem semântica explícita de campos ausentes vs. vazios no contrato:**

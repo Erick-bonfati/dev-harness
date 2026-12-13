@@ -1,4 +1,6 @@
-# Dev Harness v2 — Ecossistema Agnóstico de Desenvolvimento com IA
+# Dev Harness (Em Desenvolvimento) — Ecossistema Agnóstico de Desenvolvimento com IA
+
+> **Status:** em desenvolvimento ativo (`v0.x` — primeira versão ainda em construção). Documentação e regras do ecossistema ficam em **português**; todo código, banco de dados e comentários dos **projetos desenvolvidos** seguem padrão estrito em **inglês** (`rules/qualidade-codigo.md`).
 
 Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA** — agnóstico de stack, pronto para **Gemini hoje e Codex no futuro**, com regras modulares profundas, hooks determinísticos, gate rígido de **`deslop` + `code-review` multi-agente**, testes unitários + testes reais no Chrome, versionamento SemVer para fluxo solo e base de aprendizado compatível com **Obsidian**.
 
@@ -6,15 +8,15 @@ Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA*
 
 ## Fluxo Oficial de Ponta a Ponta
 
-1. **`bootstrap-projeto`** — Define regras de negócio (`docs/BUSINESS_RULES.md`), stack (`PROJECT_CONTEXT.md`) e sensores (`harness.config.json`).
-2. **`orquestracao`** — Planeja entregas, escolhe perfis de modelo em `models.config.json` e divide tarefas/agentes.
-3. **`investigacao`** — Mapeia código, aprendizados prévios (`knowledge/`) e *blast radius* (locais compartilhados).
-4. **`desenvolvimento` + `testes`** — Implementa (Vertical Slice + Functional Core / Imperative Shell) escrevendo e rodando testes unitários junto.
-5. **`testes-browser`** — Valida a aplicação web rodando no Chrome (Chrome DevTools MCP ou subagente `browser`: fluxos, Console, Network e visual).
+1. **`project-bootstrap`** — Define regras de negócio (`docs/BUSINESS_RULES.md`), stack (`PROJECT_CONTEXT.md`) e sensores (`harness.config.json`).
+2. **`orchestration`** — Planeja entregas, escolhe perfis de modelo em `models.config.json` e divide tarefas/agentes.
+3. **`investigation`** — Mapeia código, aprendizados prévios (`knowledge/`) e *blast radius* (locais compartilhados).
+4. **`development` + `testing`** — Implementa (Vertical Slice + Functional Core / Imperative Shell) escrevendo e rodando testes unitários junto.
+5. **`browser-testing`** — Valida a aplicação web rodando no Chrome (Chrome DevTools MCP ou subagente `browser`: fluxos, Console, Network e visual).
 6. **`deslop` *(Obrigatório)*** — Remove excessos e sujeira de IA no diff, re-roda testes e carimba o gate (`mark_gate.sh pass deslop`).
 7. **`code-review` *(Obrigatório)*** — 5 revisores especializados em paralelo + sintetizador/validador; carimba o gate (`mark_gate.sh pass code-review`).
 8. **`git-commit`** — Valida `mark_gate.sh verify` + `run_gate.sh`, cria commits atômicos locais (e tag SemVer com `release_version.sh` quando fechar marco). `git push` exige confirmação humana via hook.
-9. **`aprendizado`** — Salva bugs, padrões e validações em `knowledge/` (Obsidian) e promove lições recorrentes para o harness.
+9. **`learning`** — Salva bugs, padrões e validações em `knowledge/` (Obsidian) e promove lições recorrentes para o harness.
 
 ---
 
@@ -25,11 +27,11 @@ dev-harness/
 ├── AGENTS.md                   # Regras globais enxutas (carregadas sempre)
 ├── models.config.json          # Perfis abstratos de modelo (Gemini hoje, Codex-ready)
 ├── rules/                      # 6 módulos de regras profundas (arquitetura, qualidade, testes, segurança, git, aprendizado)
-├── skills/                     # 12 skills especializadas (11 de engenharia + find-offers)
+├── skills/                     # 13 skills especializadas (11 de engenharia + find-offers + study-note)
 ├── hooks/                      # Hooks determinísticos Antigravity (SessionStart + PreToolUse gate de commit/push)
-├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, release_version.sh, worktree_manager.sh, install_global.sh
+├── scripts/                    # run_gate.sh, mark_gate.sh, check_i18n.py, check_study_note.py, release_version.sh, worktree_manager.sh, install_global.sh
 ├── templates/                  # PROJECT_CONTEXT.md, BUSINESS_RULES.md, harness.config.json, git-hooks/pre-commit
-├── knowledge/                  # Vault compatível com Obsidian (bugs/, padroes/, validacoes/, projetos/)
+├── knowledge/                  # Vault compatível com Obsidian (bugs/, padroes/, validacoes/, projetos/, estudos/)
 └── docs/                       # COMO-CRIAR-REGRAS.md
 ```
 

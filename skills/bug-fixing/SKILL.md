@@ -1,5 +1,5 @@
 ---
-name: resolucao-bugs
+name: bug-fixing
 description: >-
   Use this skill when diagnosing and fixing bugs, runtime errors, unexpected
   behavior, or test failures. Enforces root-cause analysis, mandatory failing
@@ -15,7 +15,7 @@ Elimina correções no sintoma e chutes cegos usando um método científico em 6
 ## Fluxo Obrigatório
 
 1. **Consultar `knowledge/bugs/`:** verifique rapidamente se um bug semelhante já foi resolvido antes.
-2. **Reproduzir com Evidência Real:** capture stack trace completa, entrada exata e diferença entre observado vs. esperado. (Se for bug de UI/web, reproduza também no navegador via `testes-browser`.)
+2. **Reproduzir com Evidência Real:** capture stack trace completa, entrada exata e diferença entre observado vs. esperado. (Se for bug de UI/web, reproduza também no navegador via `browser-testing`.)
 3. **Escrever Teste de Regressão Falhando Primeiro:** antes de tocar no código de produção, crie um teste automatizado reproduzindo o bug e **prove que ele falha pelo motivo certo**.
 4. **Isolar a Causa Raiz (e *Blast Radius*):**
    - Rastreie de trás para frente até a origem do estado inválido.
@@ -24,6 +24,6 @@ Elimina correções no sintoma e chutes cegos usando um método científico em 6
 5. **Aplicar Correção Cirúrgica + Verificar Regressão:**
    - Corrija a causa raiz sem misturar refatorações fora de escopo.
    - Remova logs temporários de debug.
-   - Confirme teste de regressão **verde** + suíte completa **verde** (+ `testes-browser` se for UI).
+   - Confirme teste de regressão **verde** + suíte completa **verde** (+ `browser-testing` se for UI).
 6. **Encaminhar para Qualidade e Aprendizado:**
-   - Prossiga para `deslop` → `code-review` → `git-commit` → **`aprendizado`** (obrigatório registrar bugs não-triviais em `knowledge/bugs/`).
+   - Prossiga para `deslop` → `code-review` → `git-commit` → **`learning`** (obrigatório registrar bugs não-triviais em `knowledge/bugs/`).
