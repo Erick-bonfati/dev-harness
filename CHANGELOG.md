@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes do `dev-harness` são documentadas neste arquivo seguindo [Semantic Versioning](https://semver.org/).
 
+## [v1.1.0] - 2026-12-30
+
+### Adicionado
+- **Versão Claude Code (`claude/`):** `CLAUDE.md` global, 14 skills, 8 subagentes com roteamento de modelo, hooks `SessionStart`/`PreToolUse` (Bash e PowerShell), CLI multiplataforma `harness.py`, instalador não destrutivo e testes.
+- `.gitattributes` mantendo scripts shell em LF.
+
 ## [v1.0.0] - 2026-12-13
 
 ### Adicionado

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Gate do Dev Harness fora do Claude Code. Copie para .git/hooks/pre-commit (chmod +x).
+set -euo pipefail
+
+HARNESS="${DEV_HARNESS_HOME:-$HOME/.claude/dev-harness}/scripts/harness.py"
+PYTHON="$(command -v python || command -v python3)"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+"$PYTHON" "$HARNESS" verify "$REPO_ROOT"
+if [[ -f "$REPO_ROOT/harness.config.json" ]]; then
+  "$PYTHON" "$HARNESS" gate "$REPO_ROOT"
+fi

@@ -4,6 +4,8 @@
 
 Repositório-mestre do seu **ecossistema pessoal de engenharia assistida por IA** — agnóstico de stack, pronto para **Gemini hoje e Codex no futuro**, com regras modulares profundas, hooks determinísticos, gate rígido de **`deslop` + `code-review` multi-agente**, testes unitários + testes reais no Chrome, versionamento SemVer para fluxo solo e base de aprendizado compatível com **Obsidian**.
 
+**Usa Claude Code?** A versão nativa está em [`claude/`](claude/README.md): `python claude/install.py`.
+
 ---
 
 ## Fluxo Oficial de Ponta a Ponta
